@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1030" viewBox="0 0 1520 1030"
+     role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">How quarterly LikeC4 architecture comparisons work</title>
+  <desc id="desc">The ordered branches.json manifest maps Current to main and Q1 through Q4 2027 to GitLab merge requests 103 through 106. Each publishes its own LikeC4 model.json. The viewer loads two models and compares the same view. For Q1, Checkout now uses Payments to reach Bank. Payments and two connections are added, Checkout is modified, the direct charge is removed and Bank is unchanged. Local fixtures reproduce the same paths.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #1e2840 }
+      .title { font-weight: 700; font-size: 46px; letter-spacing: -1.35px }
+      .heading { font-weight: 700; font-size: 27px; letter-spacing: -.45px }
+      .lead { font-weight: 700; font-size: 23px }
+      .body { font-size: 20px; fill: #4e5b75 }
+      .code { font-family: "SFMono-Regular", Menlo, "DejaVu Sans Mono", monospace; font-size: 19px }
+      .label { font-weight: 700; font-size: 15px; letter-spacing: 1.5px }
+      .number { font-weight: 700; font-size: 20px; fill: #fff; text-anchor: middle }
+      .node { font-weight: 700; font-size: 22px; text-anchor: middle }
+      .legend { font-size: 18px; font-weight: 600 }
+      .purple { fill: #5740c1 }
+      .secondary { fill: #596783 }
+      .card { fill: #fff; stroke: #d9dfee; stroke-width: 1.5 }
+      .green { fill: #08633e }
+      .red { fill: #9b2b42 }
+      .amber { fill: #854603 }
+      .stroke { fill: none; stroke-linecap: round; stroke-linejoin: round }
+    </style>
+    <g id="next" fill="none" stroke="#8793ae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0h22m-8-8 8 8-8 8"/>
+    </g>
+    <g id="branch" class="stroke" stroke="#5740c1" stroke-width="2.2">
+      <circle cx="5" cy="5" r="3.5"/><circle cx="5" cy="25" r="3.5"/><circle cx="23" cy="5" r="3.5"/>
+      <path d="M5 9v12M23 9c0 7-8 7-10 7s-8 1-8 5"/>
+    </g>
+    <g id="file" class="stroke" stroke="#6d7891" stroke-width="2">
+      <path d="M2 1h13l7 7v19H2zM15 1v7h7M7 14h10M7 20h7"/>
+    </g>
+    <g id="new-edge" fill="#1e995c">
+      <path d="M0-2h80v-6l15 8-15 8V2H0Z"/>
+    </g>
+  </defs>
+  <rect width="1520" height="1030" fill="#f6f8fd"/>
+  <g transform="translate(53 35)">
+    <path fill="#402cb6" d="M18 17 35 26 18 35 1 26Z"/>
+    <path fill="#937cf9" d="M18 9 35 18 18 27 1 18Z"/>
+    <path fill="#5b43db" d="M18 1 35 10 18 19 1 10Z"/>
+  </g>
+  <text x="101" y="60" class="lead">LikeC4</text>
+  <path d="M201 42l-7 21" stroke="#a8b1c7" stroke-width="2"/>
+  <text x="217" y="60" class="body">GitLab Pages</text>
+  <text x="1466" y="60" text-anchor="end" class="code secondary">example.com</text>
+  <text x="54" y="125" class="title">How quarterly architecture comparisons work</text>
+
+  <!-- The arrows represent the default comparison order in the manifest. -->
+  <g id="mapping">
+    <circle cx="72" cy="187" r="18" fill="#5c45cb"/>
+    <text x="72" y="194" class="number">1</text>
+    <text x="104" y="196" class="heading">Map quarters to merge requests</text>
+    <text x="1466" y="194" text-anchor="end" class="code purple">public/branches.json</text>
+    <g transform="translate(54 222)">
+      <rect class="card" width="252" height="100" rx="14"/>
+      <text x="22" y="41" class="lead">Current</text>
+      <text x="22" y="76" class="code secondary">main</text>
+      <use href="#next" x="260" y="50"/>
+    </g>
+    <g transform="translate(344 222)">
+      <rect fill="#eeebff" stroke="#7961df" stroke-width="2.5" width="252" height="100" rx="14"/>
+      <text x="22" y="41" class="lead purple">Q1 2027</text>
+      <text x="22" y="76" class="code purple">MR !103</text>
+      <path d="m201 51 8 8 17-20" class="stroke" stroke="#654dd3" stroke-width="3.5"/>
+      <use href="#next" x="260" y="50"/>
+    </g>
+    <g transform="translate(634 222)">
+      <rect class="card" width="252" height="100" rx="14"/>
+      <text x="22" y="41" class="lead">Q2 2027</text>
+      <text x="22" y="76" class="code secondary">MR !104</text>
+      <use href="#next" x="260" y="50"/>
+    </g>
+    <g transform="translate(924 222)">
+      <rect class="card" width="252" height="100" rx="14"/>
+      <text x="22" y="41" class="lead">Q3 2027</text>
+      <text x="22" y="76" class="code secondary">MR !105</text>
+      <use href="#next" x="260" y="50"/>
+    </g>
+    <g transform="translate(1214 222)">
+      <rect class="card" width="252" height="100" rx="14"/>
+      <text x="22" y="41" class="lead">Q4 2027</text>
+      <text x="22" y="76" class="code secondary">MR !106</text>
+    </g>
+    <text x="54" y="360" class="body">Each quarter defaults to the snapshot on its left. Select an earlier baseline to see cumulative changes.</text>
+  </g>
+
+  <!-- Two independent exports feed the same view ID. -->
+  <g id="exports">
+    <circle cx="72" cy="423" r="18" fill="#5c45cb"/>
+    <text x="72" y="430" class="number">2</text>
+    <text x="104" y="432" class="heading">Publish each snapshot</text>
+    <rect x="54" y="462" width="534" height="430" rx="18" class="card"/>
+    <text x="84" y="507" class="body">Each pipeline exports its own checkout.</text>
+    <rect x="84" y="529" width="474" height="56" rx="10" fill="#242c45"/>
+    <path d="m104 550 7 7-7 7m13 0h10" class="stroke" stroke="#aa98ff" stroke-width="2.5"/>
+    <text x="141" y="564" class="code" style="fill:#fff">likec4 export json --skip-layout</text>
+    <g transform="translate(84 621)">
+      <use href="#branch"/>
+      <text x="46" y="23" class="lead">main</text>
+      <text x="474" y="22" text-anchor="end" class="label secondary">BASELINE</text>
+      <use href="#file" x="3" y="51"/>
+      <text x="46" y="73" class="code">/model.json</text>
+    </g>
+    <path d="M84 730h474" stroke="#e1e5ef" stroke-width="1.5"/>
+    <g transform="translate(84 762)">
+      <use href="#branch"/>
+      <text x="46" y="23" class="lead purple">MR !103</text>
+      <text x="474" y="22" text-anchor="end" class="label purple">TARGET</text>
+      <use href="#file" x="3" y="51"/>
+      <text x="46" y="73" class="code">/mr-103/model.json</text>
+    </g>
+    <path d="M588 686h17q17 0 17 17v106q0 17-17 17h-17M622 753h34" stroke="#745dda" stroke-width="3" fill="none"/>
+    <circle cx="588" cy="686" r="5" fill="#745dda"/>
+    <circle cx="588" cy="826" r="5" fill="#745dda"/>
+    <path d="M649 745l15 8-15 8z" fill="#745dda"/>
+  </g>
+
+  <g id="comparison">
+    <circle cx="684" cy="423" r="18" fill="#5c45cb"/>
+    <text x="684" y="430" class="number">3</text>
+    <text x="716" y="432" class="heading">Compare the same view</text>
+    <rect x="666" y="462" width="800" height="430" rx="18" class="card"/>
+    <text x="696" y="510" class="lead">Card payments</text>
+    <rect x="1172" y="480" width="264" height="45" rx="10" fill="#f0edff"/>
+    <text x="1192" y="509" class="legend purple">Current → Q1 2027</text>
+    <path d="m1401 499 7 7 7-7" class="stroke" stroke="#5740c1" stroke-width="2.5"/>
+    <text x="696" y="557" class="body">The viewer loads both exports and compares components and connections.</text>
+    <path d="M696 584h740M696 817h740" stroke="#e1e5ef" stroke-width="1.5"/>
+    <g transform="translate(701 627)">
+      <rect width="180" height="82" rx="12" fill="#ffedc8" stroke="#d68a20" stroke-width="2"/>
+      <text x="90" y="37" class="node amber">Checkout</text>
+      <text x="90" y="62" text-anchor="middle" class="label amber">MODIFIED</text>
+      <use href="#new-edge" x="181" y="41"/>
+      <rect x="275" width="180" height="82" rx="12" fill="#d8f6e5" stroke="#1e995c" stroke-width="2"/>
+      <text x="365" y="37" class="node green">Payments</text>
+      <text x="365" y="62" text-anchor="middle" class="label green">ADDED</text>
+      <use href="#new-edge" x="456" y="41"/>
+      <rect x="550" width="180" height="82" rx="12" fill="#edf1f8" stroke="#8e9ab2" stroke-width="2"/>
+      <text x="640" y="37" class="node">Bank</text>
+      <text x="640" y="62" text-anchor="middle" class="label secondary">UNCHANGED</text>
+      <path d="M90 84v31q0 20 20 20h510q20 0 20-20V96" class="stroke" stroke="#ce4055" stroke-width="3" stroke-dasharray="9 8"/>
+      <path d="m640 84-8 15h16z" fill="#ce4055"/>
+      <rect x="245" y="114" width="240" height="42" rx="21" fill="#ffedf0"/>
+      <text x="365" y="141" class="legend red" text-anchor="middle">Direct charge removed</text>
+    </g>
+    <g transform="translate(701 854)">
+      <circle r="12" cx="12" fill="#d8f6e5"/>
+      <path d="M6 0h12m-6-6V6" class="stroke" stroke="#08633e" stroke-width="2.5"/>
+      <text x="34" y="6" class="legend green">3 added</text>
+      <circle r="12" cx="175" fill="#ffedc8"/>
+      <path d="m169 5 2-5 7-7 4 4-7 7-6 1" class="stroke" stroke="#854603" stroke-width="2"/>
+      <text x="197" y="6" class="legend amber">1 modified</text>
+      <circle r="12" cx="359" fill="#ffe2e6"/>
+      <path d="M353 0h12" class="stroke" stroke="#9b2b42" stroke-width="2.5"/>
+      <text x="381" y="6" class="legend red">1 removed</text>
+      <circle r="12" cx="552" fill="#e6ebf4"/>
+      <path d="M547-3h10m-10 6h10" class="stroke" stroke="#596783" stroke-width="2"/>
+      <text x="574" y="6" class="legend secondary">1 unchanged</text>
+    </g>
+  </g>
+  <g id="local">
+    <rect x="54" y="926" width="1412" height="72" rx="14" fill="#eaeefa"/>
+    <g transform="translate(82 949)" stroke="#5740c1" class="stroke" stroke-width="2.3">
+      <rect width="32" height="23" rx="3"/>
+      <path d="M-3 28h38M7 7l4 4-4 4m9 0h7"/>
+    </g>
+    <text x="133" y="969" class="lead purple">Local demo</text>
+    <text x="306" y="969" class="body"><tspan class="code purple">npm run mock</tspan> exports the sample models to the same paths in <tspan class="code">.mock-pages/</tspan> without contacting GitLab.</text>
+  </g>
+</svg>

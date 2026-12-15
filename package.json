@@ -1,0 +1,22 @@
+{
+  "name": "likec4-roadmap-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "mock": "node scripts/mock-pages.js",
+    "start": "npm run mock && vite --host 127.0.0.1",
+    "dev": "npm start",
+    "validate": "likec4 validate --max-warnings 0",
+    "test": "npm run mock && node --test",
+    "build": "npm run mock && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "build:pages": "vite build --mode pages --outDir pages && npm run export",
+    "export": "likec4 export json --skip-layout -o pages/model.json"
+  },
+  "devDependencies": {
+    "likec4": "1.61.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.3"
+  }
+}

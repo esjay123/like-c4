@@ -1,0 +1,9 @@
+specification {
+  element service
+  element external
+  element queue {
+    style { shape queue }
+  }
+  tag charging
+  tag delivery
+}

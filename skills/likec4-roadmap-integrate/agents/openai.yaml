@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integrate a LikeC4 Roadmap"
+  short_description: "Add MR comparisons to an existing LikeC4 project"
+  default_prompt: "Use $likec4-roadmap-integrate to add quarterly comparisons to this repository while preserving its models and existing Pages site."

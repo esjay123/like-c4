@@ -1,0 +1,35 @@
+model {
+  checkout = service 'Checkout' {
+    #charging #delivery
+    description 'Delegates charges to Payments'
+  }
+  bank = external 'Bank' {
+    #charging
+    description 'Authorizes card payments'
+  }
+  email = external 'Email provider' {
+    #delivery
+    description 'Delivers receipts to customers'
+  }
+
+  payments = service 'Payments' {
+    #charging #delivery
+    description 'Charges cards and publishes successful payments'
+  }
+
+  events = queue 'Payment events' {
+    #delivery
+    description 'Queues successful payments for processing'
+  }
+
+  receipts = service 'Receipt worker' {
+    #delivery
+    description 'Generates and sends customer receipts'
+  }
+
+  events -> receipts 'Triggers delivery'
+  payments -> events 'Publishes payment'
+  checkout -> payments 'Requests payment'
+  payments -> bank 'Charges card'
+  receipts -> email 'Sends receipt'
+}
