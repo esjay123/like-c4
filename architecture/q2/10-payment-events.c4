@@ -1,0 +1,12 @@
+diff publishPayments 'Publish successful payments' {
+  add {
+    extend payments {
+      #delivery
+    }
+    events = queue 'Payment events' {
+      #delivery
+      description 'Queues successful payments for processing'
+    }
+    payments -> events 'Publishes payment'
+  }
+}

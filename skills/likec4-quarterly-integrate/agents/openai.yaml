@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integrate LikeC4 Quarterly Diffs"
+  short_description: "Add cumulative quarterly diffs to an existing project"
+  default_prompt: "Use $likec4-quarterly-integrate to add a cumulative roadmap to this LikeC4 project while preserving the current model and existing Pages deployment."

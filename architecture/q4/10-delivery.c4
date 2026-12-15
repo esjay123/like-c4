@@ -1,0 +1,14 @@
+diff deliverReceipts 'Enable automatic receipt delivery' {
+  remove {
+    events -> receipts 'Delivers for review'
+  }
+  add {
+    extend receipts {
+      metadata {
+        delivery 'Automatic'
+      }
+    }
+    events -> receipts 'Triggers delivery'
+    receipts -> email 'Sends receipt'
+  }
+}

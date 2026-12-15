@@ -1,0 +1,18 @@
+diff introducePayments 'Route card charges through Payments' {
+  remove {
+    checkout -> bank 'Charges card'
+  }
+  add {
+    payments = service 'Payments' {
+      #charging
+      description 'Processes card charges through the bank'
+    }
+    extend checkout {
+      metadata {
+        chargeHandler 'Payments'
+      }
+    }
+    checkout -> payments 'Requests payment'
+    payments -> bank 'Charges card'
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "New LikeC4 Quarterly Roadmap"
+  short_description: "Build quarterly snapshots from native LikeC4 diffs"
+  default_prompt: "Use $likec4-quarterly-new to create a new LikeC4 repository with Current and four cumulative quarters, then test the comparison viewer."

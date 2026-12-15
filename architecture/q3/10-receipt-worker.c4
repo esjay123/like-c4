@@ -1,0 +1,12 @@
+diff draftReceipts 'Generate draft receipts for review' {
+  add {
+    receipts = service 'Receipt worker' {
+      #delivery
+      description 'Generates receipts from payment events'
+      metadata {
+        delivery 'Review only'
+      }
+    }
+    events -> receipts 'Delivers for review'
+  }
+}

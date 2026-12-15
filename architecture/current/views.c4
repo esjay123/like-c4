@@ -1,4 +1,4 @@
-// Keep these view IDs consistent across branches. Their contents come from each model.
+// Keep these view IDs consistent across quarters. Their contents come from each model.
 views {
   view index {
     title 'System overview'

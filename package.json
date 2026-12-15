@@ -3,15 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "mock": "node scripts/mock-pages.js",
-    "start": "npm run mock && vite --host 127.0.0.1",
+    "snapshots": "node scripts/generate-snapshots.mjs",
+    "start": "npm run snapshots && vite --host 127.0.0.1",
     "dev": "npm start",
-    "validate": "likec4 validate --max-warnings 0",
-    "test": "npm run mock && node --test",
-    "build": "npm run mock && vite build",
+    "validate": "npm run snapshots && node scripts/check-snapshots.mjs",
+    "test": "npm run validate && node --test",
+    "build": "npm run snapshots && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "build:pages": "vite build --mode pages --outDir pages && npm run export",
-    "export": "likec4 export json --skip-layout -o pages/model.json"
+    "build:pages": "npm run validate && vite build --outDir pages",
+    "preview:q1": "npm run snapshots -- --through q1 && vite --host 127.0.0.1 --mode q1",
+    "preview:q2": "npm run snapshots -- --through q2 && vite --host 127.0.0.1 --mode q2",
+    "preview:q3": "npm run snapshots -- --through q3 && vite --host 127.0.0.1 --mode q3",
+    "preview:q4": "npm run snapshots -- --through q4 && vite --host 127.0.0.1 --mode q4"
   },
   "devDependencies": {
     "likec4": "1.61.1",

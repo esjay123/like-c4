@@ -1,8 +1,8 @@
-// Run from any directory. Copy only known inputs, never the reference checkout wholesale.
+// Copy a standalone starter or a viewer package that consumes an existing model.
 import { constants, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { branchesFrom } from '../src/branches.js'
+import { snapshotsFrom } from '../src/roadmap.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'))
@@ -22,44 +22,43 @@ if (existsSync(output)) {
 }
 
 const files = [
-  'index.html', 'vite.config.js', 'public/branches.json', 'public/layers.svg',
-  'src/app.jsx', 'src/viewer.jsx', 'src/styles.css', 'src/branches.js', 'src/compare.js',
-  'scripts/check-snapshots.mjs',
+  '.gitignore', 'index.html', 'vite.config.js', 'architecture/roadmap.json', 'public/layers.svg',
+  'src/app.jsx', 'src/viewer.jsx', 'src/styles.css', 'src/roadmap.js', 'src/compare.js',
+  'scripts/check-snapshots.mjs', 'scripts/generate-snapshots.mjs', 'package-lock.json',
 ]
+const steps = snapshotsFrom(read('architecture/roadmap.json')).slice(1)
 const generated = new Map()
 if (fresh) {
   files.push(
-    '.gitignore', 'README.md', 'docs/workflow.svg', 'gitlab-pages.example.yml',
-    'package.json', 'package-lock.json', 'likec4.config.json', 'model.c4', 'specification.c4', 'views.c4',
-    'scripts/mock-pages.js', 'scripts/scaffold-roadmap.mjs', 'test/roadmap.test.js',
+    'README.md', 'docs/workflow.svg', '.gitlab-ci.yml', 'package.json',
+    'scripts/scaffold-roadmap.mjs', 'test/roadmap.test.js', 'test/generation.test.js',
   )
-  for (const { id } of branchesFrom(read('public/branches.json')).slice(1)) files.push('mock/' + id + '.c4')
-  for (const skill of ['likec4-roadmap-new', 'likec4-roadmap-integrate']) {
+  for (const file of ['likec4.config.json', 'model.c4', 'specification.c4', 'views.c4']) {
+    files.push('architecture/current/' + file)
+  }
+  for (const { id } of steps) {
+    for (const name of readdirSync(join(root, 'architecture', id))) {
+      if (name.endsWith('.c4') || name === '.gitkeep') files.push('architecture/' + id + '/' + name)
+    }
+  }
+  for (const skill of ['likec4-quarterly-new', 'likec4-quarterly-integrate']) {
     files.push('skills/' + skill + '/SKILL.md', 'skills/' + skill + '/agents/openai.yaml')
   }
 } else {
-  // The host repository owns model generation. Keep the viewer's npm package independent.
+  // The host provides its own current model via LIKEC4_CURRENT.
   const pkg = read('package.json')
-  const lock = read('package-lock.json')
-  pkg.name = lock.name = lock.packages[''].name = 'likec4-roadmap-viewer'
-  pkg.scripts = {
-    start: 'vite --host 127.0.0.1',
-    test: 'node scripts/check-snapshots.mjs .mock-pages',
-    build: 'vite build --mode pages',
-    preview: 'vite preview --host 127.0.0.1',
-  }
+  pkg.scripts.test = 'npm run validate'
   generated.set('package.json', JSON.stringify(pkg, null, 2) + '\n')
-  generated.set('package-lock.json', JSON.stringify(lock, null, 2) + '\n')
-  generated.set('.gitignore', 'node_modules/\ndist/\n.mock-pages/\n')
+  for (const { id } of steps) generated.set('architecture/' + id + '/.gitkeep', '')
 }
 
 for (const file of files) {
   if (!lstatSync(join(root, file)).isFile()) throw new Error('Expected reference file ' + file)
 }
-for (const file of files) {
+for (const file of [...files, ...generated.keys()]) {
   const path = join(output, file)
   mkdirSync(dirname(path), { recursive: true })
-  copyFileSync(join(root, file), path, constants.COPYFILE_EXCL)
+  if (generated.has(file)) writeFileSync(path, generated.get(file), { flag: 'wx' })
+  else copyFileSync(join(root, file), path, constants.COPYFILE_EXCL)
 }
-for (const [file, content] of generated) writeFileSync(join(output, file), content, { flag: 'wx' })
-console.log('Created ' + (fresh ? 'a new roadmap' : 'an isolated viewer') + ' in ' + output)
+console.log('Created ' + (fresh ? 'a new roadmap' : 'an isolated quarterly viewer') + ' in ' + output)

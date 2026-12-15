@@ -1,4 +1,0 @@
-interface:
-  display_name: "New LikeC4 Roadmap"
-  short_description: "Start a LikeC4 roadmap with mock GitLab previews"
-  default_prompt: "Use $likec4-roadmap-new to create a new repository with quarterly LikeC4 snapshots, a comparison viewer and local mock previews."

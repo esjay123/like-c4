@@ -1,0 +1,12 @@
+diff retireMailer 'Retire the legacy mailer' {
+  remove {
+    mailer
+  }
+  add {
+    extend checkout {
+      metadata {
+        receiptHandler 'Receipt worker'
+      }
+    }
+  }
+}

@@ -1,6 +1,0 @@
-{
-  "$schema": "https://likec4.dev/schemas/config.json",
-  "name": "checkout",
-  "title": "Checkout platform",
-  "exclude": ["node_modules/**", "mock/**", "dist/**", "pages/**", ".mock-pages/**"]
-}

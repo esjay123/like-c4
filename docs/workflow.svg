@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1030" viewBox="0 0 1520 1030"
      role="img" aria-labelledby="title desc" xml:lang="en">
-  <title id="title">How quarterly LikeC4 architecture comparisons work</title>
-  <desc id="desc">The ordered branches.json manifest maps Current to main and Q1 through Q4 2027 to GitLab merge requests 103 through 106. Each publishes its own LikeC4 model.json. The viewer loads two models and compares the same view. For Q1, Checkout now uses Payments to reach Bank. Payments and two connections are added, Checkout is modified, the direct charge is removed and Bank is unchanged. Local fixtures reproduce the same paths.</desc>
+  <title id="title">Cumulative quarterly snapshots in LikeC4</title>
+  <desc id="desc">Teams write native LikeC4 diffs in separate quarterly folders. The build copies the current project, exports Current and applies changes in order. It exports a complete model after each quarter. The browser compares the same view from two snapshots. From Current to Q1, Payments replaces the direct charge from Checkout to Bank.</desc>
   <defs>
     <style>
       text { font-family: Inter, "Helvetica Neue", Arial, sans-serif; fill: #1e2840 }
@@ -44,73 +44,73 @@
   </g>
   <text x="101" y="60" class="lead">LikeC4</text>
   <path d="M201 42l-7 21" stroke="#a8b1c7" stroke-width="2"/>
-  <text x="217" y="60" class="body">GitLab Pages</text>
-  <text x="1466" y="60" text-anchor="end" class="code secondary">example.com</text>
-  <text x="54" y="125" class="title">How quarterly architecture comparisons work</text>
+  <text x="217" y="60" class="body">Quarterly roadmap</text>
+  <text x="1466" y="60" text-anchor="end" class="code secondary">GitLab Pages</text>
+  <text x="54" y="125" class="title">From quarterly diffs to architecture snapshots</text>
 
-  <!-- The arrows represent the default comparison order in the manifest. -->
+  <!-- The build applies each folder to the preceding model. -->
   <g id="mapping">
     <circle cx="72" cy="187" r="18" fill="#5c45cb"/>
     <text x="72" y="194" class="number">1</text>
-    <text x="104" y="196" class="heading">Map quarters to merge requests</text>
-    <text x="1466" y="194" text-anchor="end" class="code purple">public/branches.json</text>
+    <text x="104" y="196" class="heading">Start with Current and add each quarter’s changes</text>
+    <text x="1466" y="194" text-anchor="end" class="code purple">architecture/roadmap.json</text>
     <g transform="translate(54 222)">
       <rect class="card" width="252" height="100" rx="14"/>
       <text x="22" y="41" class="lead">Current</text>
-      <text x="22" y="76" class="code secondary">main</text>
+      <text x="22" y="76" class="code secondary">current/</text>
       <use href="#next" x="260" y="50"/>
     </g>
     <g transform="translate(344 222)">
       <rect fill="#eeebff" stroke="#7961df" stroke-width="2.5" width="252" height="100" rx="14"/>
       <text x="22" y="41" class="lead purple">Q1 2027</text>
-      <text x="22" y="76" class="code purple">MR !103</text>
+      <text x="22" y="76" class="code purple">q1/  Payments</text>
       <path d="m201 51 8 8 17-20" class="stroke" stroke="#654dd3" stroke-width="3.5"/>
       <use href="#next" x="260" y="50"/>
     </g>
     <g transform="translate(634 222)">
       <rect class="card" width="252" height="100" rx="14"/>
       <text x="22" y="41" class="lead">Q2 2027</text>
-      <text x="22" y="76" class="code secondary">MR !104</text>
+      <text x="22" y="76" class="code secondary">q2/  Events</text>
       <use href="#next" x="260" y="50"/>
     </g>
     <g transform="translate(924 222)">
       <rect class="card" width="252" height="100" rx="14"/>
       <text x="22" y="41" class="lead">Q3 2027</text>
-      <text x="22" y="76" class="code secondary">MR !105</text>
+      <text x="22" y="76" class="code secondary">q3/  Receipts</text>
       <use href="#next" x="260" y="50"/>
     </g>
     <g transform="translate(1214 222)">
       <rect class="card" width="252" height="100" rx="14"/>
       <text x="22" y="41" class="lead">Q4 2027</text>
-      <text x="22" y="76" class="code secondary">MR !106</text>
+      <text x="22" y="76" class="code secondary">q4/  Retire mailer</text>
     </g>
-    <text x="54" y="360" class="body">Each quarter defaults to the snapshot on its left. Select an earlier baseline to see cumulative changes.</text>
+    <text x="54" y="360" class="body">Only current/ holds the full model. Each quarter contains native diff files and can use components added in earlier quarters.</text>
   </g>
 
-  <!-- Two independent exports feed the same view ID. -->
+  <!-- Compare the first two snapshots for the Card payments view. -->
   <g id="exports">
     <circle cx="72" cy="423" r="18" fill="#5c45cb"/>
     <text x="72" y="430" class="number">2</text>
-    <text x="104" y="432" class="heading">Publish each snapshot</text>
+    <text x="104" y="432" class="heading">Build cumulative snapshots</text>
     <rect x="54" y="462" width="534" height="430" rx="18" class="card"/>
-    <text x="84" y="507" class="body">Each pipeline exports its own checkout.</text>
+    <text x="84" y="507" class="body">Apply each diff to a temporary copy.</text>
     <rect x="84" y="529" width="474" height="56" rx="10" fill="#242c45"/>
     <path d="m104 550 7 7-7 7m13 0h10" class="stroke" stroke="#aa98ff" stroke-width="2.5"/>
-    <text x="141" y="564" class="code" style="fill:#fff">likec4 export json --skip-layout</text>
+    <text x="141" y="564" class="code" style="fill:#fff">npm run snapshots</text>
     <g transform="translate(84 621)">
       <use href="#branch"/>
-      <text x="46" y="23" class="lead">main</text>
-      <text x="474" y="22" text-anchor="end" class="label secondary">BASELINE</text>
+      <text x="46" y="23" class="lead">Current</text>
+      <text x="474" y="22" text-anchor="end" class="label secondary">BEFORE DIFFS</text>
       <use href="#file" x="3" y="51"/>
-      <text x="46" y="73" class="code">/model.json</text>
+      <text x="46" y="73" class="code">/current/model.json</text>
     </g>
     <path d="M84 730h474" stroke="#e1e5ef" stroke-width="1.5"/>
     <g transform="translate(84 762)">
       <use href="#branch"/>
-      <text x="46" y="23" class="lead purple">MR !103</text>
-      <text x="474" y="22" text-anchor="end" class="label purple">TARGET</text>
+      <text x="46" y="23" class="lead purple">Current + Q1</text>
+      <text x="474" y="22" text-anchor="end" class="label purple">AFTER Q1</text>
       <use href="#file" x="3" y="51"/>
-      <text x="46" y="73" class="code">/mr-103/model.json</text>
+      <text x="46" y="73" class="code">/q1/model.json</text>
     </g>
     <path d="M588 686h17q17 0 17 17v106q0 17-17 17h-17M622 753h34" stroke="#745dda" stroke-width="3" fill="none"/>
     <circle cx="588" cy="686" r="5" fill="#745dda"/>
@@ -121,13 +121,13 @@
   <g id="comparison">
     <circle cx="684" cy="423" r="18" fill="#5c45cb"/>
     <text x="684" y="430" class="number">3</text>
-    <text x="716" y="432" class="heading">Compare the same view</text>
+    <text x="716" y="432" class="heading">Compare any two snapshots</text>
     <rect x="666" y="462" width="800" height="430" rx="18" class="card"/>
     <text x="696" y="510" class="lead">Card payments</text>
     <rect x="1172" y="480" width="264" height="45" rx="10" fill="#f0edff"/>
     <text x="1192" y="509" class="legend purple">Current → Q1 2027</text>
     <path d="m1401 499 7 7 7-7" class="stroke" stroke="#5740c1" stroke-width="2.5"/>
-    <text x="696" y="557" class="body">The viewer loads both exports and compares components and connections.</text>
+    <text x="696" y="557" class="body">The browser compares the same view in two complete JSON exports.</text>
     <path d="M696 584h740M696 817h740" stroke="#e1e5ef" stroke-width="1.5"/>
     <g transform="translate(701 627)">
       <rect width="180" height="82" rx="12" fill="#ffedc8" stroke="#d68a20" stroke-width="2"/>
@@ -167,7 +167,7 @@
       <rect width="32" height="23" rx="3"/>
       <path d="M-3 28h38M7 7l4 4-4 4m9 0h7"/>
     </g>
-    <text x="133" y="969" class="lead purple">Local demo</text>
-    <text x="306" y="969" class="body"><tspan class="code purple">npm run mock</tspan> exports the sample models to the same paths in <tspan class="code">.mock-pages/</tspan> without contacting GitLab.</text>
+    <text x="133" y="969" class="lead purple">CI pipeline</text>
+    <text x="280" y="969" class="body">Repeat the export after Q2, Q3 and Q4. Publish all five snapshots and the viewer together on GitLab Pages.</text>
   </g>
 </svg>

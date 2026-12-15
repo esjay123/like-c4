@@ -21,8 +21,8 @@ header { height: 70px; gap: 18px }
 .divider { color: #c4cad5; font-size: 22px; font-weight: 300 }
 h1 { font-size: 16px; font-weight: 590; letter-spacing: -.3px }
 .header-actions { margin-left: auto; gap: 18px }
-.mock { color: var(--sub); font-size: 12px; display: flex; align-items: center; gap: 7px }
-.mock::before { content: ""; width: 6px; height: 6px; background: #8774e4; border-radius: 50% }
+.roadmap { color: var(--sub); font-size: 12px; display: flex; align-items: center; gap: 7px }
+.roadmap::before { content: ""; width: 6px; height: 6px; background: #8774e4; border-radius: 50% }
 .copy, .message button { border: 1px solid #d8dde7; border-radius: 8px; padding: 8px 13px; font-size: 13px; gap: 8px; font-weight: 530 }
 .copy:hover, .message button:hover, .source:hover, .change-row button:hover { background: #f7f7fb }
 nav { gap: 22px; min-height: 72px; padding-block: 14px; flex-wrap: wrap }
@@ -36,11 +36,16 @@ nav { gap: 22px; min-height: 72px; padding-block: 14px; flex-wrap: wrap }
 .view { width: clamp(175px, 18vw, 250px) }
 .view:hover { color: var(--accent) }
 .from, .to { border: 1px solid #d8dde7; padding: 0 12px }
+.swap { display: grid; place-items: center; padding: 6px; border-radius: 7px }
+.swap:hover:not(:disabled) { color: var(--accent); background: #f0edff }
+.swap:disabled { cursor: default; opacity: .4 }
+.initiatives { border-bottom: 1px solid var(--border); padding: 12px 22px; font-size: 13px }
+.initiatives summary { cursor: pointer; color: var(--accent); font-weight: 550 }
+.initiatives p { margin: 8px 0 0; color: var(--sub) }
+.initiatives b { color: #273852; margin-right: 4px }
 .from:not([data-disabled="true"]):hover, .to:hover { border-color: #9986ed }
 .to { background: #f4f2ff; border-color: #cec7fa; color: #4d36c2 }
 .to svg { color: inherit }
-.mr { border-radius: 5px; padding: 2px 6px; color: #616b7f; font: 12px ui-monospace, monospace; background: #eef1f5 }
-.to .mr { color: inherit; background: #e5dfff }
 .modes { margin-left: auto; background: #eef0f5; padding: 3px; border-radius: 9px }
 .modes button { height: 32px; font-size: 13px; padding: 0 15px; color: var(--sub); font-weight: 550; border-radius: 7px }
 .modes [aria-pressed="true"] { color: #242837; background: white; box-shadow: 0 1px 4px #20253921 }
@@ -100,7 +105,7 @@ h3 span { margin-left: auto; font-weight: 500 }
 }
 @media (max-width: 820px) {
   #root { height: auto; min-height: 100dvh }
-  .mock { display: none }
+  .roadmap { display: none }
   main { display: block }
   .canvas { height: clamp(395px, 62dvh, 630px) }
   aside { border-top: 1px solid var(--border); border-left: 0 }
@@ -122,7 +127,6 @@ h3 span { margin-left: auto; font-weight: 500 }
   .selector { font-size: 13px; height: 38px }
   .selector select { font-size: 16px }
   .from, .to { padding: 0 8px }
-  .mr { font-size: 11px; padding-inline: 4px }
   .modes button { font-size: 12px; padding-inline: 8px }
   .summary, nav, header { padding-inline: 12px }
 }

@@ -3,33 +3,49 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { LikeC4Model } from 'likec4/core/model'
 import { layoutLikeC4Model } from 'likec4/layouts'
-import { branchesFrom, parseRoute, previewAlias, validateModel } from '../src/branches.js'
+import { snapshotsFrom, parseRoute, validateModel } from '../src/roadmap.js'
 import { compareView, diagramData } from '../src/compare.js'
 
-const json = path => JSON.parse(readFileSync('.mock-pages/' + path, 'utf8'))
-const versions = branchesFrom(json('branches.json'))
+const json = path => JSON.parse(readFileSync('.snapshots/' + path, 'utf8'))
+const versions = snapshotsFrom(json('roadmap.json'))
 const models = versions.map(({ path }) => validateModel(json(path)))
 const [main, q1, q2, q3, q4] = models
 
-test('the manifest defines the only selectable paths and the default comparison order', () => {
-  assert.equal(versions[0].path, 'model.json')
-  assert.equal(versions[1].path, 'mr-' + versions[1].mr + '/model.json')
+test('the ordered roadmap selects the preceding quarter and supports reversing a comparison', () => {
+  assert.deepEqual(versions.map(v => v.path), ['current', 'q1', 'q2', 'q3', 'q4'].map(id => id + '/model.json'))
   assert.equal(parseRoute(versions, '').to, versions[0])
-  assert.equal(parseRoute(versions, '', true).to, versions[1])
-  for (const pathname of ['/mr-105', '/mr-105/']) {
-    assert.equal(previewAlias({ pathname, hash: '' }), '/#/view/index/?to=mr-105')
-    assert.equal(previewAlias({ pathname, hash: '#/view/charges/?to=main' }), '/#/view/charges/?to=main')
-  }
-  assert.equal(parseRoute(versions, '#/view/index/?to=mr-999', true).to, versions[0])
-  const q3Route = '#/view/charges/?to=' + versions[3].id
-  assert.equal(parseRoute(versions, q3Route).from, versions[2])
-  const cumulative = parseRoute(versions, q3Route + '&from=main&mode=target')
+  assert.equal(parseRoute(versions, '', 'q4').from, versions[3])
+  assert.equal(parseRoute(versions, '#/view/index/?to=unknown').to, versions[0])
+  const route = '#/view/charges/?to=q3'
+  assert.equal(parseRoute(versions, route).from, versions[2])
+  const cumulative = parseRoute(versions, route + '&from=current&mode=target')
   assert.equal(cumulative.view, 'charges')
   assert.equal(cumulative.from, versions[0])
   assert.equal(cumulative.changes, false)
-  assert.throws(() => branchesFrom([{ label: 'Current', mr: 103 }]))
-  assert.throws(() => branchesFrom([...versions, versions[1]]))
-  assert.throws(() => branchesFrom([...versions, { label: 'Invalid', mr: '../other' }]))
+  assert.deepEqual(cumulative.steps, versions.slice(1, 4))
+  const reverse = parseRoute(versions, '#/view/index/?to=current&from=q3')
+  assert.ok(reverse.reverse)
+  assert.equal(reverse.from, versions[3])
+  assert.deepEqual(reverse.steps, cumulative.steps)
+  assert.throws(() => snapshotsFrom([{ label: 'Q1', id: 'q1' }]))
+  assert.throws(() => snapshotsFrom([...versions, versions[1]]))
+  assert.throws(() => snapshotsFrom([...versions, { label: 'Invalid', id: '../other' }]))
+})
+
+test('snapshots contain all previous changes, including two independent Q4 diffs', () => {
+  assert.equal(main.elements.payments, undefined)
+  assert.equal(q1.elements.checkout.metadata.chargeHandler, 'Payments')
+  assert.equal(q1.elements.events, undefined)
+  assert.equal(q2.elements.receipts, undefined)
+  assert.equal(q3.elements.receipts.metadata.delivery, 'Review only')
+  assert.equal(q4.elements.receipts.metadata.delivery, 'Automatic')
+  assert.equal(q4.elements.checkout.metadata.receiptHandler, 'Receipt worker')
+  assert.equal(q4.elements.mailer, undefined)
+  assert.deepEqual(versions[4].initiatives.map(d => d.id), ['deliverReceipts', 'retireMailer'])
+  const result = compareView(q1, q3, 'index')
+  assert.deepEqual(result.nodes.filter(n => n.status === 'added').map(n => n.item.id).sort(), ['events', 'receipts'])
+  assert.deepEqual(compareView(q3, q1, 'index').nodes.filter(n => n.status === 'removed')
+    .map(n => n.item.id).sort(), ['events', 'receipts'])
 })
 
 test('Q1 highlights Payments, Checkout and the replacement of the bank connection', () => {
@@ -94,8 +110,8 @@ test('incompatible exports fail explicitly', () => {
 
 test('LikeC4 lays out every view and baseline in both modes without mutating the exports', async () => {
   const original = JSON.stringify(models)
-  for (const [index, target] of models.entries()) {
-    for (const base of models.slice(0, index || 1)) {
+  for (const target of models) {
+    for (const base of models) {
       for (const id of Object.keys(target.views)) {
         const comparison = compareView(base, target, id)
         for (const showChanges of [true, false]) {

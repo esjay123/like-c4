@@ -1,0 +1,7 @@
+[
+  { "id": "current", "label": "Current" },
+  { "id": "q1", "label": "Q1 2027" },
+  { "id": "q2", "label": "Q2 2027" },
+  { "id": "q3", "label": "Q3 2027" },
+  { "id": "q4", "label": "Q4 2027" }
+]

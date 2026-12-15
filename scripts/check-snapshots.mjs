@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { LikeC4Model } from 'likec4/core/model'
 import { layoutLikeC4Model } from 'likec4/layouts'
-import { branchesFrom, validateModel } from '../src/branches.js'
+import { snapshotsFrom, validateModel } from '../src/roadmap.js'
 import { compareView, diagramData } from '../src/compare.js'
 
-const directory = process.argv[2] || '.mock-pages'
+const directory = process.argv[2] || '.snapshots'
 const read = path => JSON.parse(readFileSync(join(directory, path), 'utf8'))
-const versions = branchesFrom(read('branches.json'))
+const versions = snapshotsFrom(read('roadmap.json'))
 const models = versions.map(v => validateModel(read(v.path)))
 const shared = Object.keys(models[0].views).filter(id => models.every(m => m.views[id]?._type === 'element'))
 if (!shared.length) throw new Error('No element view ID is shared by every revision.')

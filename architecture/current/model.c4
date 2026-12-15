@@ -1,7 +1,11 @@
 model {
   checkout = service 'Checkout' {
     #charging #delivery
-    description 'Delegates charges to Payments and requests receipts'
+    description 'Coordinates charges and receipts'
+    metadata {
+      chargeHandler 'Bank'
+      receiptHandler 'Legacy mailer'
+    }
   }
   bank = external 'Bank' {
     #charging
@@ -16,19 +20,7 @@ model {
     description 'Delivers receipts to customers'
   }
 
-  payments = service 'Payments' {
-    #charging #delivery
-    description 'Charges cards and publishes successful payments'
-  }
-
-  events = queue 'Payment events' {
-    #delivery
-    description 'Queues successful payments for processing'
-  }
-
-  payments -> events 'Publishes payment'
-  checkout -> payments 'Requests payment'
-  payments -> bank 'Charges card'
+  checkout -> bank 'Charges card'
   checkout -> mailer 'Requests receipt'
   mailer -> email 'Sends receipt'
 }

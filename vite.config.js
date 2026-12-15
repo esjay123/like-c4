@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: './',
-  publicDir: mode === 'pages' ? 'public' : '.mock-pages',
+  publicDir: '.snapshots',
   build: {
     target: 'es2022',
     rolldownOptions: {
@@ -12,4 +12,4 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}))
+})

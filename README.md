@@ -1,91 +1,98 @@
-# LikeC4 architecture roadmap
+# LikeC4 quarterly architecture roadmap
 
-Compare the same LikeC4 view across a fixed set of GitLab Pages previews. The viewer reads [public/branches.json](public/branches.json) and fetches the two selected exports over HTTP. It needs no GitLab API token or MR discovery service.
+Keep the current architecture and planned changes in one branch. Each initiative is a named [LikeC4 model diff](https://likec4.dev/dsl/diff/). The build applies those diffs to a temporary copy in sequence. The browser uses [the comparison engine](src/compare.js) to compare the same view in any two complete snapshots.
 
-[![Quarterly mappings, GitLab Pages JSON exports and the Q1 Card payments comparison](docs/workflow.svg)](docs/workflow.svg)
+[![Current and quarterly changes flow through the build into the comparison viewer](docs/workflow.svg)](docs/workflow.svg)
 
-## Reuse the pattern with an AI agent
+## Run the viewer
 
-Keep this reference checkout accessible while working in the destination. Choose a skill by the state of the destination.
-
-| Destination | Skill | Example prompt |
-| --- | --- | --- |
-| New or empty repository | [likec4-roadmap-new](skills/likec4-roadmap-new/SKILL.md) | Use `$likec4-roadmap-new` to create a roadmap in this empty checkout. Map Q1 2027 to MR 103 and run the local demo. |
-| Existing project | [likec4-roadmap-integrate](skills/likec4-roadmap-integrate/SKILL.md) | Use `$likec4-roadmap-integrate` to add comparisons under `compare/`. Preserve the current Pages site, model IDs and CI jobs. Use MR 103 for Q1 and test with local exports. |
-
-To use either skill without installing it, give the agent the absolute path to its `SKILL.md` and the destination. For cross-repository Codex discovery on macOS or Linux, run this once from the reference checkout, then start a new session in the destination.
-
-```sh
-skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$skills_dir"
-for name in likec4-roadmap-new likec4-roadmap-integrate; do
-  if [ ! -e "$skills_dir/$name" ] && [ ! -L "$skills_dir/$name" ]; then
-    ln -s "$PWD/skills/$name" "$skills_dir/$name"
-  fi
-done
-```
-
-These links follow the source checkout. Update them if you move it. Both skills use [scripts/scaffold-roadmap.mjs](scripts/scaffold-roadmap.mjs) to copy a fixed list of source files into a free directory. The existing-project helper creates an isolated UI package. The agent then adapts the host's exports, site links and CI to its existing structure. [scripts/check-snapshots.mjs](scripts/check-snapshots.mjs) checks shared element views and renders both layouts from local JSON without depending on sample component names.
-
-## Run the local demo
-
-Use Node.js 24 and npm. On a fresh checkout, run
+Use Node.js 24 and npm. In a fresh checkout run
 
 ```sh
 npm ci
 npm start
 ```
 
-Open the URL printed by Vite, usually [localhost on port 5173](http://127.0.0.1:5173/). The demo opens **Current → Q1 2027**. Payments appears in green, Checkout in amber and its retired direct connection to Bank in dashed red.
+Open the Vite URL, usually [the local viewer](http://127.0.0.1:5173/). The default is Current. Select **Q1 2027** to see Payments added, Checkout modified and the direct bank call removed. The previous milestone becomes the baseline whenever you pick a different target. To review cumulative changes select the target first, then any other baseline. Use the swap button for the reverse direction.
 
-1. Pick **System overview**, **Card payments** or **Receipt delivery** in the view dropdown.
-2. Pick a target quarter. The viewer keeps the view ID and initially compares the quarter with the preceding row in the manifest. Choose another earlier baseline to see cumulative changes.
-3. **Changes** shows additions in green, edits in amber, removals in red and unchanged items in gray. **Target** hides removed components and connections on the diagram. The summary still lists every change.
-4. Select a diagram item or expand a summary row to inspect it. Use **Copy link** to share the view, baseline and target. The JSON link at the bottom of the panel opens the selected export.
-
-Try **Q2 → Q3** on **Card payments**, then switch to **Receipt delivery**. Only the second view gains the receipt worker.
-
-## Configure the snapshots
-
-The manifest is ordered. Keep the current revision first with `"mr": null`. Each later row has a label and a unique positive GitLab MR number (the project IID). For example, `{ "label": "Q1 2027", "mr": 103 }` selects the export at `mr-103/model.json` relative to the viewer.
-
-| Label | MR | Local source | HTTP endpoint |
-| --- | --- | --- | --- |
-| Current | main | [model.c4](model.c4) | `/model.json` |
-| Q1 2027 | !103 | [mock/mr-103.c4](mock/mr-103.c4) | `/mr-103/model.json` |
-| Q2 2027 | !104 | [mock/mr-104.c4](mock/mr-104.c4) | `/mr-104/model.json` |
-| Q3 2027 | !105 | [mock/mr-105.c4](mock/mr-105.c4) | `/mr-105/model.json` |
-| Q4 2027 | !106 | [mock/mr-106.c4](mock/mr-106.c4) | `/mr-106/model.json` |
-
-MRs !104 through !106 are examples. For a local mapping change, rename the matching file in `mock/` too. Each file is a complete model snapshot, so when adding a quarter you can copy the preceding model and edit it. The order supplies the default comparison baseline. It does not create Git branches or enforce their ancestry.
-
-[scripts/mock-pages.js](scripts/mock-pages.js) validates and exports each snapshot in an isolated workspace with shared [specification.c4](specification.c4) and [views.c4](views.c4). It writes real LikeC4 JSON files to the ignored `.mock-pages/` directory. Only the hosting paths are simulated. A local visit to `/mr-103/` opens that quarter in the comparison viewer.
-
-After editing a model or the manifest, run `npm run mock` and reload the browser, or restart `npm start`. The viewer caches each downloaded model until reload.
+- **Changes** includes removed components and connections. **Target** keeps highlights while hiding removals. Green means added, amber modified, red removed and gray unchanged.
+- Expand **initiatives in this period** to see the plan across the selected interval. The counts show the net difference in the selected view. Click an item for details. Q2 → Q3 changes Receipt delivery but leaves Card payments unchanged.
+- Use **Copy link** to share the current comparison. For example, `#/view/index/?from=q1&to=q3` compares System overview across two quarters. The source link opens the target JSON.
 
 | Command | Result |
 | --- | --- |
-| `npm run validate` | Validate the main project |
-| `npm test` | Regenerate all fixtures and test the demo comparisons and layouts |
-| `npm run build && npm run preview` | Serve the complete static demo from `dist/` |
-| `npm run build:pages` | Build the root viewer and only the current export in `pages/` |
-| `npm run export` | Write this checkout's model to `pages/model.json` |
+| `npm run snapshots` | Regenerate all snapshots under `.snapshots/` |
+| `npm run snapshots -- --through q2` | Build Current through Q2, omitting later milestones |
+| `npm run preview:q1` through `npm run preview:q4` | Start Vite with the requested quarter selected, building only through that quarter |
+| `npm run validate` | Build the full sequence and check shared element views in both display modes |
+| `npm test` | Validate and run the example, layout and failure-handling tests |
+| `npm run build && npm run preview` | Build and serve the static site in `dist/` |
+| `npm run build:pages` | Validate and build the complete Pages website under `pages/` |
 
-## Use existing GitLab Pages previews
+After editing LikeC4 files, restart the preview or regenerate snapshots and reload the page. The viewer caches fetched models until reload. Running a partial build replaces the local snapshot set. Every production build starts from Current and regenerates all milestones.
 
-1. Set the real MR numbers in [public/branches.json](public/branches.json). Build the default branch with `npm run build:pages` and publish `pages/` at the site root. This build opens **Current** and excludes all mock previews.
-2. Keep each MR's existing LikeC4 build. After that build, export its own model into the same directory as its published `index.html`. For an output directory named `pages`, run
+## Author the roadmap
 
-   ```sh
-   npx likec4 export json --skip-layout -o pages/model.json
-   ```
+[architecture/roadmap.json](architecture/roadmap.json) defines the order and labels. Its first entry is always `current`. Each ID names a directory under `architecture/`. Use lowercase IDs with digits and hyphens, starting with a letter.
 
-3. Publish the entire MR output under the existing `mr-$CI_MERGE_REQUEST_IID` path. For !103, the root viewer should be able to read both `https://example.com/model.json` and `https://example.com/mr-103/model.json`. To open that comparison directly, use `https://example.com/#/view/index/?to=mr-103&from=main`.
+| Snapshot | Inputs added at this stage | Relative URL |
+| --- | --- | --- |
+| Current | [Model, specification and three shared views](architecture/current/) | `current/model.json` |
+| Q1 2027 | [Introduce Payments and reroute charges](architecture/q1/10-payments.c4) | `q1/model.json` |
+| Q2 2027 | [Publish successful payments to a queue](architecture/q2/10-payment-events.c4) | `q2/model.json` |
+| Q3 2027 | [Consume events to generate draft receipts](architecture/q3/10-receipt-worker.c4) | `q3/model.json` |
+| Q4 2027 | [Enable delivery](architecture/q4/10-delivery.c4) and [retire the legacy mailer](architecture/q4/20-retire-mailer.c4) | `q4/model.json` |
 
-[gitlab-pages.example.yml](gitlab-pages.example.yml) illustrates both jobs in a single rules-based example. Adapt it to your pipeline if needed. It is inactive by default. Keep the exports accessible to the same audience as the viewer. Each JSON file contains the full exported model, including data outside the selected view. When a preview disappears, update its mapping or republish the snapshot at its expected path. The viewer reports unavailable exports and keeps the version selector accessible.
+Put the full baseline in `architecture/current/`. Keep planned diffs outside it. Add one directly contained `.c4` file per initiative in a quarter folder. Use a unique diff ID and a sortable filename such as `10-payments.c4`. The generator sorts files lexically within each milestone. An empty quarter inherits its predecessor unchanged. Add a `.gitkeep` to track an empty folder.
 
-## How the comparison works
+For example, the Q2 change uses the Payments service created in Q1.
 
-Use stable project, element and view IDs across branches. [src/compare.js](src/compare.js) compares visible components by ID and connections by their directed endpoints and properties. It compares descriptions, technologies, labels, tags, styles and underlying model data, ignoring generated relationship IDs, ordering of tags and layout coordinates. Identical parallel connections are paired first. Multiple edits between the same endpoints can be ambiguous. Changing a component ID or redirecting a connection produces a removal and an addition.
+```likec4
+diff publishPayments 'Publish successful payments' {
+  add {
+    extend payments {
+      #delivery
+    }
+    events = queue 'Payment events' {
+      #delivery
+      description 'Queues successful payments for processing'
+    }
+    payments -> events 'Publishes payment'
+  }
+}
+```
 
-The viewer supports shared LikeC4 **element views**. Dynamic and deployment views are outside this demo. A change describes the selected view, so changing a view filter can add or remove a component there even if the component still exists elsewhere. LikeC4 computes a fresh layout for the overlay. The source files contain no manual change colors.
+[The generator](scripts/generate-snapshots.mjs) stages one file at a time, validates it, identifies its named diff using `likec4 diff list --json`, and runs `likec4 diff apply` inside the temporary project. After each quarter it validates again and runs `likec4 export json --skip-layout`. It writes an output `roadmap.json` with initiative titles. Invalid inputs fail with the quarter or filename. A failed build leaves the prior snapshot set intact.
+
+**Team workflow**
+
+- For an unrelated production change, update Current once and regenerate. Any initiative invalidated by the new baseline needs review.
+- To postpone work, move its file and update any dependent changes. Same-quarter dependencies require the producer to sort first. Opening a later diff in isolation may show unresolved references. Use the cumulative preview to validate it.
+- When an initiative ships, incorporate only the delivered changes into Current and retire that file in the same MR. Split partially delivered work into separate files. Rebuild the entire roadmap before merging.
+- Keep project, element and view IDs stable. Only shared element views are compared. Renaming IDs or redirecting connections shows a removal and addition. Native diffs can add or remove elements and connections and extend metadata or tags. For changing responsibilities this example uses metadata, since the pinned version cannot override an existing description with `extend`.
+- Keep tests and example documentation in sync when changing the sample domain. Validation catches invalid references, but conflicting business intent still needs review.
+
+## GitLab Pages
+
+[.gitlab-ci.yml](.gitlab-ci.yml) builds all five snapshots and the viewer in one job. The default branch publishes the root site. Each MR gets a complete preview under `mr-$CI_MERGE_REQUEST_IID/` on GitLab with parallel Pages deployments enabled. All URLs are relative to the viewer, including the model URLs. Compare `/q1/model.json` with `/q3/model.json` on the main site, or the same paths under an MR preview. Each checkout supplies its own Current model and plan. The browser needs no MR discovery or GitLab token.
+
+Review Pages access before publishing. The JSON contains the entire exported model and future plans, including information outside the selected view. Generated models, installed dependencies and build directories stay out of Git.
+
+## Reuse with Codex
+
+Keep this quarterly reference checkout accessible. Give an agent the absolute path to the appropriate skill, or link these directories into your Codex skills directory for cross-project use.
+
+| Destination | Skill | Example |
+| --- | --- | --- |
+| New repository | [likec4-quarterly-new](skills/likec4-quarterly-new/SKILL.md) | Use `$likec4-quarterly-new` to create a roadmap in this empty checkout and verify Q1 through Q4. |
+| Existing model | [likec4-quarterly-integrate](skills/likec4-quarterly-integrate/SKILL.md) | Use `$likec4-quarterly-integrate` to add quarterly comparisons under `compare/` and preserve the existing site. |
+
+[The scaffold helper](scripts/scaffold-roadmap.mjs) refuses populated destinations. The new mode copies the starter. Existing mode creates an isolated viewer with empty quarters and no example architecture or CI job. Set `LIKEC4_CURRENT` to the host's standalone LikeC4 model directory before running the viewer's build commands. Point it at a directory of model inputs, separate from the viewer, without symlinks or pending diffs.
+
+```sh
+node scripts/scaffold-roadmap.mjs existing /path/to/host/tools/roadmap
+cd /path/to/host/tools/roadmap
+npm ci
+export LIKEC4_CURRENT=/path/to/host/architecture
+npm run build:pages
+```
